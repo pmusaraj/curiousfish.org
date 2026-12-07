@@ -8,7 +8,7 @@ Based in Montreal.
 
 - [GitHub](https://github.com/pmusaraj) — last activity: today
 - [Bluesky](https://bsky.app/profile/musaraj.com) — last activity: yesterday
-- [Discourse Meta](https://meta.discourse.org/u/pmusaraj) — last activity: yesterday
+- [Discourse Meta](https://meta.discourse.org/u/pmusaraj) — last activity: today
 
 ## New & Notable
 
@@ -70,6 +70,7 @@ An early community blog for Albanians, was a hit for a few years in the 2010s, n
 
 ## On rotation
 
+- [Let&\#x27;s Make Love](<https://music.apple.com/ca/album/karak%C3%B6y/1345300153>) — Brazilian Girls
 - [Magnifique](<https://music.apple.com/ca/album/drift/993145373>) — Ratatat
 - [Sleep Well Beast](<https://music.apple.com/ca/album/dark-side-of-the-gym/1233837225>) — The National
 - [Le Tigre](<https://music.apple.com/ca/album/deceptacon/1450117595>) — Le Tigre
