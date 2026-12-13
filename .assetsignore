@@ -7,3 +7,12 @@
 !activity.js
 !images/
 !images/**
+!harta/
+!harta/index.html
+!harta/index.md
+!harta/support/
+!harta/support/index.html
+!harta/support/index.md
+!harta/privacy/
+!harta/privacy/index.html
+!harta/privacy/index.md

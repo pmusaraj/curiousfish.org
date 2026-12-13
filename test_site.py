@@ -8,7 +8,7 @@ import urllib.error
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_site import activity_age, build, parse_timestamp, render_items, render_site
+from build_site import activity_age, build, parse_timestamp, render_harta_pages, render_items, render_site
 import update_stats
 
 
@@ -112,9 +112,51 @@ No date or link.
                 parse_timestamp(saved["updated_at"])
                 rebuild.assert_called_once_with(root)
 
+    def test_harta_pages_are_current(self):
+        pages = render_harta_pages()
+        self.assertEqual(set(pages), {"harta", "harta/support", "harta/privacy"})
+        expected_headings = {
+            "harta": "<h1>Harta</h1>",
+            "harta/support": "<h1>Harta support</h1>",
+            "harta/privacy": "<h1>Harta privacy policy</h1>",
+        }
+        expected_urls = {
+            "harta": "/harta",
+            "harta/support": "/harta/support",
+            "harta/privacy": "/harta/privacy",
+        }
+        for output_dir, (html, md) in pages.items():
+            self.assertEqual((ROOT / output_dir / "index.html").read_text(), html)
+            self.assertEqual((ROOT / output_dir / "index.md").read_text(), md)
+            self.assertIn('<link rel="stylesheet" href="/style.css">', html)
+            self.assertIn('<script src="/theme.js"></script>', html)
+            self.assertIn(expected_headings[output_dir], html)
+            self.assertIn(f'<a href="{expected_urls[output_dir]}" aria-current="page">', html)
+            self.assertNotIn("<footer", html)
+        self.assertIn('/images/harta-icon.png', pages["harta"][0])
+        self.assertIn("https://bsky.app/profile/musaraj.com", pages["harta/support"][0])
+        self.assertIn("https://github.com/pmusaraj", pages["harta/privacy"][0])
+
     def test_only_public_assets_uploaded(self):
         allowlist = {line for line in (ROOT / ".assetsignore").read_text().splitlines() if line.startswith("!")}
-        self.assertEqual(allowlist, {"!index.html", "!index.md", "!style.css", "!theme.js", "!activity.js", "!images/", "!images/**"})
+        self.assertEqual(allowlist, {
+            "!index.html",
+            "!index.md",
+            "!style.css",
+            "!theme.js",
+            "!activity.js",
+            "!images/",
+            "!images/**",
+            "!harta/",
+            "!harta/index.html",
+            "!harta/index.md",
+            "!harta/support/",
+            "!harta/support/index.html",
+            "!harta/support/index.md",
+            "!harta/privacy/",
+            "!harta/privacy/index.html",
+            "!harta/privacy/index.md",
+        })
 
 
 if __name__ == "__main__":

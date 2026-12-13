@@ -80,3 +80,16 @@ section[aria-labelledby="rotation-title"] { margin-top: 64px; }
 .theme-toggle[data-preference="system"] .theme-system,
 .theme-toggle[data-preference="light"] .theme-light,
 .theme-toggle[data-preference="dark"] .theme-dark { display: block; }
+.brand a { color: inherit; }
+.app-header { display: flex; align-items: center; gap: 14px; }
+.app-icon { width: 48px; height: 48px; border-radius: 11px; flex-shrink: 0; }
+.subnav { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.subnav [aria-current="page"] { color: var(--ink); font-weight: 500; }
+.prose { margin-top: 32px; }
+.prose h2 { margin-top: 32px; margin-bottom: 10px; }
+.prose h2:first-child { margin-top: 0; }
+.prose p + p, .prose ul + p, .prose p + ul { margin-top: 12px; }
+.prose ul { list-style: disc; padding-left: 18px; }
+.prose li { margin-bottom: 8px; }
+.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose strong { font-weight: 500; }

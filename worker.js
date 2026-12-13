@@ -19,30 +19,55 @@ export function prefersMarkdown(accept = "") {
     qualityFor("text/markdown") >= qualityFor("text/html");
 }
 
+const HTML_ROUTES = {
+  "/": { html: "/", md: "/index.md" },
+  "/index.html": { html: "/index.html", md: "/index.md" },
+  "/harta": { html: "/harta/", md: "/harta/index.md" },
+  "/harta/": { html: "/harta/", md: "/harta/index.md" },
+  "/harta/index.html": { html: "/harta/", md: "/harta/index.md" },
+  "/harta/support": { html: "/harta/support/", md: "/harta/support/index.md" },
+  "/harta/support/": { html: "/harta/support/", md: "/harta/support/index.md" },
+  "/harta/support/index.html": { html: "/harta/support/", md: "/harta/support/index.md" },
+  "/harta/privacy": { html: "/harta/privacy/", md: "/harta/privacy/index.md" },
+  "/harta/privacy/": { html: "/harta/privacy/", md: "/harta/privacy/index.md" },
+  "/harta/privacy/index.html": { html: "/harta/privacy/", md: "/harta/privacy/index.md" },
+};
+
+const MARKDOWN_ROUTES = {
+  "/index.md": "/index.md",
+  "/harta.md": "/harta/index.md",
+  "/harta/index.md": "/harta/index.md",
+  "/harta/support.md": "/harta/support/index.md",
+  "/harta/support/index.md": "/harta/support/index.md",
+  "/harta/privacy.md": "/harta/privacy/index.md",
+  "/harta/privacy/index.md": "/harta/privacy/index.md",
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const homepage = url.pathname === "/" || url.pathname === "/index.html";
-    const markdownPath = url.pathname === "/index.md";
-    const allowed = homepage || markdownPath || url.pathname === "/style.css" || url.pathname === "/theme.js" || url.pathname === "/activity.js" ||
+    const pageRoute = Object.hasOwn(HTML_ROUTES, url.pathname) ? HTML_ROUTES[url.pathname] : null;
+    const directMarkdown = Object.hasOwn(MARKDOWN_ROUTES, url.pathname) ? MARKDOWN_ROUTES[url.pathname] : null;
+    const staticAsset = url.pathname === "/style.css" || url.pathname === "/theme.js" || url.pathname === "/activity.js" ||
       url.pathname.startsWith("/images/");
-    if (!allowed) {
+    if (!pageRoute && !directMarkdown && !staticAsset) {
       return new Response("Not found", { status: 404 });
     }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
     }
 
-    const markdown = markdownPath || (homepage && prefersMarkdown(request.headers.get("Accept") || ""));
+    const markdown = Boolean(directMarkdown) || (Boolean(pageRoute) && prefersMarkdown(request.headers.get("Accept") || ""));
     const assetUrl = new URL(request.url);
-    if (markdown) assetUrl.pathname = "/index.md";
+    if (directMarkdown) assetUrl.pathname = directMarkdown;
+    else if (pageRoute) assetUrl.pathname = markdown ? pageRoute.md : pageRoute.html;
     const assetResponse = await env.ASSETS.fetch(new Request(assetUrl, request));
     const response = new Response(request.method === "HEAD" ? null : assetResponse.body, assetResponse);
     if (markdown && assetResponse.ok) {
       response.headers.set("Content-Type", "text/markdown; charset=utf-8");
       response.headers.set("X-Content-Type-Options", "nosniff");
     }
-    if (homepage) {
+    if (pageRoute) {
       const vary = response.headers.get("Vary");
       if (!vary?.split(",").some((value) => ["accept", "*"].includes(value.trim().toLowerCase()))) {
         response.headers.set("Vary", vary ? `${vary}, Accept` : "Accept");

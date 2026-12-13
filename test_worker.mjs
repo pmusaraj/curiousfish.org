@@ -55,11 +55,57 @@ test('direct Markdown route and unrelated assets', async () => {
   assert.equal(seen.at(-1).pathname, '/style.css');
 });
 
+test('Harta pages negotiate HTML and Markdown with normalized asset paths', async () => {
+  for (const [slug, expectedHtmlAsset, expectedMdAsset] of [
+    ['/harta', '/harta/', '/harta/index.md'],
+    ['/harta/', '/harta/', '/harta/index.md'],
+    ['/harta/index.html', '/harta/', '/harta/index.md'],
+    ['/harta/support', '/harta/support/', '/harta/support/index.md'],
+    ['/harta/support/', '/harta/support/', '/harta/support/index.md'],
+    ['/harta/support/index.html', '/harta/support/', '/harta/support/index.md'],
+    ['/harta/privacy', '/harta/privacy/', '/harta/privacy/index.md'],
+    ['/harta/privacy/', '/harta/privacy/', '/harta/privacy/index.md'],
+    ['/harta/privacy/index.html', '/harta/privacy/', '/harta/privacy/index.md'],
+  ]) {
+    const htmlResp = await worker.fetch(new Request(`https://example.com${slug}`, { headers: { Accept: 'text/html' } }), env);
+    assert.equal(seen.at(-1).pathname, expectedHtmlAsset);
+    assert.match(htmlResp.headers.get('Content-Type'), /text\/html/);
+    assert.equal(htmlResp.headers.get('Vary'), 'Accept-Encoding, Accept');
+    assert.equal(htmlResp.headers.get('Cache-Control'), 'no-store');
+
+    const mdResp = await worker.fetch(new Request(`https://example.com${slug}`, { headers: { Accept: 'text/markdown' } }), env);
+    assert.equal(seen.at(-1).pathname, expectedMdAsset);
+    assert.equal(mdResp.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+    assert.equal(mdResp.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(mdResp.headers.get('Vary'), 'Accept-Encoding, Accept');
+
+    const headResp = await worker.fetch(new Request(`https://example.com${slug}`, { method: 'HEAD', headers: { Accept: 'text/markdown' } }), env);
+    assert.equal(await headResp.text(), '');
+    assert.equal(headResp.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+  }
+});
+
+test('direct Harta Markdown routes resolve cleanly', async () => {
+  for (const [requestPath, expectedAsset] of [
+    ['/harta.md', '/harta/index.md'],
+    ['/harta/index.md', '/harta/index.md'],
+    ['/harta/support.md', '/harta/support/index.md'],
+    ['/harta/support/index.md', '/harta/support/index.md'],
+    ['/harta/privacy.md', '/harta/privacy/index.md'],
+    ['/harta/privacy/index.md', '/harta/privacy/index.md'],
+  ]) {
+    const response = await worker.fetch(new Request(`https://example.com${requestPath}`), env);
+    assert.equal(seen.at(-1).pathname, expectedAsset);
+    assert.equal(response.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+  }
+});
+
 test('private paths and unsupported methods cannot reach assets', async () => {
-  for (const pathname of ['/notable.md', '/templates/index.html', '/profile-stats.json', '/templates/private.html']) {
+  for (const pathname of ['/notable.md', '/templates/index.html', '/templates/page.html', '/content/harta/index.md', '/harta/unknown', '/profile-stats.json', '/templates/private.html']) {
     const count = seen.length;
     assert.equal((await worker.fetch(new Request(`https://example.com${pathname}`), env)).status, 404);
     assert.equal(seen.length, count);
   }
   assert.equal((await worker.fetch(new Request('https://example.com/', { method: 'POST' }), env)).status, 405);
+  assert.equal((await worker.fetch(new Request('https://example.com/harta', { method: 'POST' }), env)).status, 405);
 });

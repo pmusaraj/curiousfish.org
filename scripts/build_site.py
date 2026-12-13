@@ -11,6 +11,51 @@ import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 
+HARTA_NAV = [
+    ("overview", "/harta", "Overview"),
+    ("support", "/harta/support", "Support"),
+    ("privacy", "/harta/privacy", "Privacy"),
+]
+
+HARTA_PAGES = [
+    {
+        "output": "harta",
+        "source": "content/harta/index.md",
+        "page_title": "Harta — Curious Fish",
+        "heading": "Harta",
+        "intro": "Maps, saved places, and directions for iPhone, iPad, and CarPlay.",
+        "meta_description": "Harta is a simple maps and navigation app for iPhone, iPad, and CarPlay.",
+        "breadcrumb_html": '<a href="/">curiousfish.org</a> / harta',
+        "breadcrumb_md": "[curiousfish.org](/) / harta",
+        "show_icon": True,
+        "nav_key": "overview",
+    },
+    {
+        "output": "harta/support",
+        "source": "content/harta/support.md",
+        "page_title": "Harta Support — Curious Fish",
+        "heading": "Harta support",
+        "intro": "Help and common questions for Harta on iPhone, iPad, and CarPlay.",
+        "meta_description": "Support and common questions for Harta on iPhone, iPad, and CarPlay.",
+        "breadcrumb_html": '<a href="/">curiousfish.org</a> / <a href="/harta">harta</a> / support',
+        "breadcrumb_md": "[curiousfish.org](/) / [harta](/harta) / support",
+        "show_icon": False,
+        "nav_key": "support",
+    },
+    {
+        "output": "harta/privacy",
+        "source": "content/harta/privacy.md",
+        "page_title": "Harta Privacy Policy — Curious Fish",
+        "heading": "Harta privacy policy",
+        "intro": "How Harta handles location, search, voice input, and iCloud sharing.",
+        "meta_description": "Privacy policy for Harta on iPhone, iPad, and CarPlay.",
+        "breadcrumb_html": '<a href="/">curiousfish.org</a> / <a href="/harta">harta</a> / privacy',
+        "breadcrumb_md": "[curiousfish.org](/) / [harta](/harta) / privacy",
+        "show_icon": False,
+        "nav_key": "privacy",
+    },
+]
+
 
 def parse_timestamp(value: str) -> datetime:
     timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -134,10 +179,61 @@ def render_music(root: Path) -> tuple[str, str]:
     return html, md
 
 
+def render_harta_pages(root: Path = ROOT) -> dict[str, tuple[str, str]]:
+    template = (root / "templates/page.html").read_text()
+    pages: dict[str, tuple[str, str]] = {}
+    for page in HARTA_PAGES:
+        body_md = (root / page["source"]).read_text().strip()
+        body_html = markdown.markdown(body_md)
+        if page["show_icon"]:
+            header_html = (
+                '      <div class="app-header">\n'
+                '        <img class="app-icon" src="/images/harta-icon.png" alt="Harta app icon" width="48" height="48">\n'
+                f'        <h1>{escape(page["heading"])}</h1>\n'
+                '      </div>\n'
+                f'      <p class="intro">{escape(page["intro"])}</p>'
+            )
+        else:
+            header_html = (
+                f'      <h1>{escape(page["heading"])}</h1>\n'
+                f'      <p class="intro">{escape(page["intro"])}</p>'
+            )
+        nav_links = []
+        for key, href, label in HARTA_NAV:
+            current = ' aria-current="page"' if key == page["nav_key"] else ""
+            nav_links.append(f'<a href="{href}"{current}>{escape(label)}</a>')
+        subnav = '      <nav class="subnav" aria-label="Harta pages">\n        ' + "\n        ".join(nav_links) + "\n      </nav>"
+        substitutions = {
+            "page_title": escape(page["page_title"]),
+            "meta_description": escape(page["meta_description"], quote=True),
+            "breadcrumb": page["breadcrumb_html"],
+            "header_html": header_html,
+            "subnav": subnav,
+            "body_html": body_html,
+        }
+        html = re.sub(r"{{ (\w+) }}", lambda match: substitutions[match[1]], template)
+        nav_md = "\n".join(f"- [{label}]({href})" for _, href, label in HARTA_NAV)
+        md = (
+            f'# {page["heading"]}\n\n'
+            f'{page["breadcrumb_md"]}\n\n'
+            f'{page["intro"]}\n\n'
+            f'{nav_md}\n\n'
+            f'{body_md}\n'
+        )
+        pages[page["output"]] = (html, md.rstrip() + "\n")
+    return pages
+
+
 def build(root: Path = ROOT) -> None:
     html, md = render_site(root)
     (root / "index.html").write_text(html)
     (root / "index.md").write_text(md)
+    if (root / "templates/page.html").exists() and (root / "content/harta").exists():
+        for output_dir, (page_html, page_md) in render_harta_pages(root).items():
+            target = root / output_dir
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "index.html").write_text(page_html)
+            (target / "index.md").write_text(page_md)
 
 
 if __name__ == "__main__":
