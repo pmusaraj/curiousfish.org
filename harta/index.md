@@ -8,7 +8,7 @@ Maps, saved places, and directions for iPhone, iPad, and CarPlay.
 - [Support](/harta/support)
 - [Privacy](/harta/privacy)
 
-Harta is a simple maps and navigation app for iPhone, iPad, and CarPlay.
+Harta is a simple maps and navigation app for iPhone, iPad, and CarPlay. Source code is on [GitHub](https://github.com/pmusaraj/harta).
 
 ## Features
 
