@@ -17,6 +17,12 @@ HARTA_NAV = [
     ("privacy", "/harta/privacy", "Privacy"),
 ]
 
+HARTA_SCREENSHOTS = [
+    ("/images/harta-screen-map.jpg", "Harta map view"),
+    ("/images/harta-screen-places.jpg", "Harta saved places list"),
+    ("/images/harta-screen-route.jpg", "Harta route preview with walking, cycling, and driving options"),
+]
+
 HARTA_PAGES = [
     {
         "output": "harta",
@@ -28,6 +34,7 @@ HARTA_PAGES = [
         "breadcrumb_html": '<a href="/">curiousfish.org</a> / harta',
         "breadcrumb_md": "[curiousfish.org](/) / harta",
         "show_icon": True,
+        "show_screenshots": True,
         "nav_key": "overview",
     },
     {
@@ -40,6 +47,7 @@ HARTA_PAGES = [
         "breadcrumb_html": '<a href="/">curiousfish.org</a> / <a href="/harta">harta</a> / support',
         "breadcrumb_md": "[curiousfish.org](/) / [harta](/harta) / support",
         "show_icon": False,
+        "show_screenshots": False,
         "nav_key": "support",
     },
     {
@@ -52,6 +60,7 @@ HARTA_PAGES = [
         "breadcrumb_html": '<a href="/">curiousfish.org</a> / <a href="/harta">harta</a> / privacy',
         "breadcrumb_md": "[curiousfish.org](/) / [harta](/harta) / privacy",
         "show_icon": False,
+        "show_screenshots": False,
         "nav_key": "privacy",
     },
 ]
@@ -185,6 +194,12 @@ def render_harta_pages(root: Path = ROOT) -> dict[str, tuple[str, str]]:
     for page in HARTA_PAGES:
         body_md = (root / page["source"]).read_text().strip()
         body_html = markdown.markdown(body_md)
+        if page["show_screenshots"]:
+            imgs = "\n".join(
+                f'        <img src="{escape(src, quote=True)}" alt="{escape(alt, quote=True)}" width="600" height="1303">'
+                for src, alt in HARTA_SCREENSHOTS
+            )
+            body_html = f'<div class="screenshots">\n{imgs}\n      </div>\n{body_html}'
         if page["show_icon"]:
             header_html = (
                 '      <div class="app-header">\n'

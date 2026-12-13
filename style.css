@@ -93,3 +93,6 @@ section[aria-labelledby="rotation-title"] { margin-top: 64px; }
 .prose li { margin-bottom: 8px; }
 .prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .prose strong { font-weight: 500; }
+.screenshots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 24px 0 32px; }
+.screenshots img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--line); }
+@media (max-width: 600px) { .screenshots { gap: 10px; } .screenshots img { border-radius: 10px; } }

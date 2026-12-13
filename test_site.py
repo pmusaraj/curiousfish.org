@@ -134,6 +134,10 @@ No date or link.
             self.assertIn(f'<a href="{expected_urls[output_dir]}" aria-current="page">', html)
             self.assertNotIn("<footer", html)
         self.assertIn('/images/harta-icon.png', pages["harta"][0])
+        for screenshot in ("harta-screen-map.jpg", "harta-screen-places.jpg", "harta-screen-route.jpg"):
+            self.assertIn(f'/images/{screenshot}', pages["harta"][0])
+            self.assertNotIn(screenshot, pages["harta/support"][0])
+            self.assertNotIn(screenshot, pages["harta/privacy"][0])
         self.assertIn("https://bsky.app/profile/musaraj.com", pages["harta/support"][0])
         self.assertIn("https://github.com/pmusaraj", pages["harta/privacy"][0])
 
