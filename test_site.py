@@ -136,6 +136,12 @@ No date or link.
         self.assertIn('/images/harta-icon.png', pages["harta"][0])
         self.assertIn("https://github.com/pmusaraj/harta", pages["harta"][0])
         self.assertIn("https://github.com/pmusaraj/harta", pages["harta"][1])
+        self.assertIn("https://apps.apple.com/app/id6825061790", pages["harta"][0])
+        self.assertIn("Download on the App Store", pages["harta"][0])
+        self.assertIn("https://apps.apple.com/app/id6825061790", pages["harta"][1])
+        self.assertIn("Download on the App Store", pages["harta"][1])
+        self.assertNotIn("https://apps.apple.com/app/id6825061790", pages["harta/support"][0])
+        self.assertNotIn("https://apps.apple.com/app/id6825061790", pages["harta/privacy"][0])
         for screenshot in ("harta-screen-map.jpg", "harta-screen-places.jpg", "harta-screen-route.jpg"):
             self.assertIn(f'/images/{screenshot}', pages["harta"][0])
             self.assertNotIn(screenshot, pages["harta/support"][0])

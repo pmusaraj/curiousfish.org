@@ -4,6 +4,8 @@
 
 Maps, saved places, and directions for iPhone, iPad, and CarPlay.
 
+[Download on the App Store](https://apps.apple.com/app/id6825061790)
+
 - [Overview](/harta)
 - [Support](/harta/support)
 - [Privacy](/harta/privacy)
